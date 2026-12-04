@@ -1,6 +1,3 @@
-/* Archivos: a calm, family-friendly skin over Copyparty's native UI.
-   Copyparty's own controls stay in place; this file restyles them and
-   archivos.js adds labels, icons and data attributes for the CSS to use. */
 html:root, html:is(#ht_brw, #ht_md, #ht_spl) body {
   color-scheme: light;
   --paper: oklch(99% 0.003 85);
@@ -95,7 +92,6 @@ html:root, html:is(#ht_brw, #ht_md, #ht_spl) body {
   background: var(--canvas);
 }
 
-/* ---------- base ---------- */
 html:is(#ht_brw, #ht_md) body { padding-bottom: 0; }
 html:is(#ht_brw, #ht_md) #repl { display: none !important; }
 html:is(#ht_brw, #ht_md, #ht_spl) :is(a, button, input) { text-shadow: none; }
@@ -119,7 +115,6 @@ html:is(#ht_brw, #ht_md) #tt.show { max-width: 22rem; padding: 0.5rem 0.7rem; }
 html:is(#ht_brw, #ht_md) #tt:not(.show) { visibility: hidden; }
 html:is(#ht_brw, #ht_md) #tt :is(code, em) { color: inherit; background: none; font-style: normal; }
 
-/* ---------- header ---------- */
 html#ht_brw #acc_info {
   position: static;
   display: flex;
@@ -183,7 +178,6 @@ html#ht_brw #blogout {
 }
 html#ht_brw #blogout:hover { color: var(--ink); background: var(--paper); border-color: var(--line); }
 
-/* ---------- toolbar ---------- */
 html#ht_brw #ops {
   display: flex;
   align-items: center;
@@ -225,7 +219,7 @@ html#ht_brw #ops a {
 html#ht_brw #ops a:hover { color: var(--green-hover); background: var(--wash); border-color: var(--green); }
 html#ht_brw #ops a.act { color: var(--green); background: var(--wash); border-color: var(--green); }
 html#ht_brw #ops a[data-icon]::before { color: var(--green); }
-/* Family accounts only need upload, new folder and search. */
+
 html#ht_brw #ops :is(#opa_x, #opa_bup, #opa_md, #opa_msg, #opa_auc) { display: none !important; }
 html#ht_brw #ops #opa_up { order: -3; }
 html#ht_brw #ops #opa_mkd { order: -2; }
@@ -241,12 +235,11 @@ html#ht_brw #ops #opa_up[data-icon="upload"]::before { color: var(--paper); }
 html#ht_brw #ops #opa_up[data-icon="upload"]:hover,
 html#ht_brw #ops #opa_up[data-icon="upload"].act { background: var(--green-hover); border-color: var(--green-hover); }
 html#ht_brw #ops #opa_cfg { margin-left: auto; order: 9; }
-/* read-only accounts get "search by file" in the upload slot: too technical */
-html#ht_brw #ops #opa_up[data-icon="search"] { display: none !important; }
-html#ht_brw:not([data-role="admin"]) #ops #opa_cfg { display: none !important; }
-html#ht_brw:not([data-role="admin"]) #ops #opa_srch { margin-right: auto; }
 
-/* ---------- panels opened from the toolbar ---------- */
+html#ht_brw #ops #opa_up[data-icon="search"] { display: none !important; }
+html#ht_brw[data-role]:not([data-role="admin"]) #ops #opa_cfg { display: none !important; }
+html#ht_brw[data-role]:not([data-role="admin"]) #ops #opa_srch { margin-right: auto; }
+
 html#ht_brw .opbox, html#ht_brw #op_up2k.act {
   position: relative;
   z-index: 3;
@@ -283,7 +276,6 @@ html#ht_brw #op_mkdir form { display: flex; gap: 0.5rem; flex-wrap: wrap; font-s
 html#ht_brw #op_mkdir form > * { font-size: 0.95rem; }
 html#ht_brw #op_mkdir input[name="name"] { flex: 1 1 16rem; max-width: 28rem; }
 
-/* Search: only "name contains" for everyone. */
 html#ht_brw #op_search.act {
   position: relative;
   z-index: 3;
@@ -305,12 +297,11 @@ html#ht_brw #op_search > :not(#srch_form, #srch_q) { display: none; }
 html#ht_brw #srch_q { margin-top: 0.75rem; color: var(--muted); font-size: 0.85rem; white-space: normal; }
 html#ht_brw #op_search::before { content: "Buscar en todas las carpetas"; display: block; margin-bottom: 0.6rem; font-weight: 650; }
 
-/* Upload: keep the drop zone, hide the power-user toggles. */
 html#ht_brw #u2conf, html#ht_brw #u2conf > tbody, html#ht_brw #u2conf > tbody > tr { display: block; width: 100%; margin: 0; }
 html#ht_brw #u2conf td.c, html#ht_brw #u2conf tr + tr { display: none !important; }
 html#ht_brw #u2conf #u2btn_cw, html#ht_brw #u2conf #u2c3w { display: block !important; width: auto; padding: 0; }
 html#ht_brw #op_up2k[data-idle] #u2c3w { display: none !important; }
-/* On narrow screens copyparty moves the button from #u2conf into #u2btn_ct. */
+
 html#ht_brw :is(#u2conf, #u2btn_ct) #u2btn {
   display: flex;
   flex-direction: column;
@@ -371,7 +362,6 @@ html:is(#ht_brw, #ht_md) #toast a#toastc { position: absolute; top: 0.5rem; righ
 html:is(#ht_brw, #ht_md) #toast.ok { border-left: 4px solid var(--green); }
 html:is(#ht_brw, #ht_md) #toast.err, html:is(#ht_brw, #ht_md) #toast.warn { border-left: 4px solid oklch(60% 0.17 50); }
 
-/* ---------- sidebar ---------- */
 html#ht_brw #tree, html#ht_brw #treeh, html#ht_brw #treepar {
   color: var(--ink);
   background: var(--canvas);
@@ -379,7 +369,7 @@ html#ht_brw #tree, html#ht_brw #treeh, html#ht_brw #treepar {
   border-color: var(--line-soft);
 }
 html#ht_brw #tree { border-right: 1px solid var(--line-soft); }
-/* copyparty widens the tree per folder depth; a fixed width stops the list jumping */
+
 @media (min-width: 761px) {
   html#ht_brw #tree[style*="display: block"] { width: 16rem !important; }
   html#ht_brw:has(#tree[style*="display: block"]) #wrap { margin-left: 18rem !important; }
@@ -418,7 +408,7 @@ html#ht_brw #treeul a + a {
 }
 html#ht_brw #treeul a + a:hover { background: var(--wash); }
 html#ht_brw #treeul a.hl { color: var(--green); background: var(--selected); font-weight: 600; }
-/* expander: "+" / "-" become a chevron */
+
 html#ht_brw #treeul a[dst] {
   width: 1.4rem;
   font-size: 0;
@@ -439,8 +429,7 @@ html#ht_brw #treeul a[dst]::after {
 html#ht_brw #treeul a[dst][data-open="true"]::after { transform: rotate(90deg); }
 html#ht_brw #treeul a[dst]:hover { color: var(--ink); background: none; }
 
-/* ---------- breadcrumbs ---------- */
-html#ht_brw #path { display: none !important; }
+html#ht_brw:has(.archivos-crumbs) #path { display: none !important; }
 html#ht_brw .archivos-crumbs {
   display: flex;
   align-items: center;
@@ -463,7 +452,6 @@ html#ht_brw .archivos-crumbs a[aria-current] { color: var(--ink); font-weight: 6
 html#ht_brw .archivos-crumbs .sep { color: var(--line); font-size: 1.1rem; }
 html#ht_brw .archivos-crumbs [data-icon]::before { color: var(--green); }
 
-/* ---------- file list ---------- */
 html#ht_brw #wrap { min-height: 0; margin-top: 1.5rem; padding-bottom: 6rem; }
 html#ht_brw #files {
   width: 100%;
@@ -521,34 +509,34 @@ html#ht_brw #files tbody tr.sel a { color: var(--ink); }
 html#ht_brw #files :is(th, td)[data-col^="tags/"],
 html#ht_brw #files :is(th, td)[data-col="ext"] { display: none; }
 
-/* search results: copyparty adds a "close results" row */
 html#ht_brw #files #unsearch { color: var(--green); font-weight: 600; }
 html#ht_brw #files tr:has(#unsearch) td { background: var(--wash); font-size: 0.85rem; font-weight: 500; }
-html#ht_brw #files tr:has(#unsearch) td[data-col="lead"]::before { display: none; }
 
-/* first column: a selection circle (the row click selects in copyparty) */
-html#ht_brw #files :is(th, td)[data-col="lead"] { width: 2.75rem; padding: 0 0 0 0.6rem; text-align: center; cursor: pointer; }
-html#ht_brw #files td[data-col="lead"] > * { display: none; }
-html#ht_brw #files td[data-col="lead"]::before {
-  content: "";
+html#ht_brw #files :is(th, td)[data-col="lead"] { width: 2.75rem; padding: 0 0 0 0.6rem; text-align: center; }
+html#ht_brw #files td[data-col="lead"]:has(.archivos-select) { cursor: pointer; }
+html#ht_brw #files td[data-col="lead"]:has(.archivos-select) > a { display: none; }
+html#ht_brw #files .archivos-select {
   display: inline-block;
   box-sizing: border-box;
+  appearance: none;
   width: 1.2rem;
   height: 1.2rem;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
   vertical-align: middle;
   border: 1.5px solid oklch(72% 0.02 155);
   border-radius: 50%;
   background: var(--paper);
   transition: border-color 0.12s, background-color 0.12s;
 }
-html#ht_brw #files tr:hover td[data-col="lead"]::before { border-color: var(--green); }
-html#ht_brw #files tr.sel td[data-col="lead"]::before {
+html#ht_brw #files tr:hover .archivos-select { border-color: var(--green); }
+html#ht_brw #files .archivos-select[aria-pressed="true"] {
   border-color: var(--green);
   background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 0.85rem no-repeat;
 }
 html#ht_brw #files tbody tr.sel td:first-child { box-shadow: none; }
 
-/* name column with type-coloured icon tile */
 html#ht_brw #files td[data-col="href"] { width: 100%; font-weight: 520; }
 html#ht_brw #files td[data-col="href"] a {
   display: inline-flex;
@@ -605,7 +593,6 @@ html#ht_brw #files td[data-nice] { font-size: 0; }
 html#ht_brw #files td[data-nice]::after { content: attr(data-nice); font-size: 0.85rem; }
 html#ht_brw #files tbody a:hover { background: none; }
 
-/* readme below the list */
 html#ht_brw #epi.logue {
   max-width: none;
   margin: 2rem 0 0;
@@ -619,14 +606,12 @@ html#ht_brw #epi.logue {
 }
 html#ht_brw #epi.logue.sb { padding: 0.5rem 0.75rem; }
 html#ht_brw .logue > iframe { margin: 0; border: 0; border-radius: 0; background: transparent; }
-html#ht_brw .logue > iframe:not([data-archivos]) { visibility: hidden !important; }
 html#ht_brw #epi.logue.raw::first-line { color: var(--ink); font-size: 1.1rem; font-weight: 650; }
 html#ht_brw #epi.logue.mdo::before { display: none; }
 html#ht_brw #pro.logue { font-family: var(--font-main); }
 html#ht_brw #wfp { display: none; margin: 1.5rem 0; color: var(--muted); font-size: 0.75rem; font-weight: 400; text-shadow: none; }
 html#ht_brw #wfp a { padding: 0.5rem; }
 
-/* grid view: no thumbnails on this server, so draw type tiles */
 html#ht_brw #ghead { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; padding: 0; background: none; border: 0; font-size: 0.85rem; }
 html#ht_brw #ghead > :not(:last-child) { display: none; }
 html#ht_brw #ghead > span:last-child { display: flex; align-items: center; gap: 0.25rem; color: var(--muted); font-size: 0; }
@@ -711,7 +696,6 @@ html#ht_brw #ggrid > a[data-icon="pdf"] { --tile: oklch(55% 0.17 28); }
 html#ht_brw #ggrid > a[data-icon="archive"] { --tile: oklch(52% 0.06 60); }
 html#ht_brw #ggrid > a[data-icon="file-lines"] { --tile: oklch(52% 0.11 250); }
 
-/* text preview */
 html#ht_brw #bdoc { padding: 0; overflow: hidden; }
 html#ht_brw #hdoc {
   display: flex;
@@ -753,7 +737,6 @@ html#ht_brw #docul a { display: block; padding: 0.5rem 0.6rem; margin: 1px 0.5re
 html#ht_brw #docul a:hover { background: var(--wash); }
 html#ht_brw #docul a.hl { color: var(--green); background: var(--selected); font-weight: 600; }
 
-/* ---------- bottom action bar ---------- */
 html#ht_brw #widget { font-size: 1rem; }
 html#ht_brw #wtoggle {
   display: flex;
@@ -808,7 +791,7 @@ html#ht_brw #wtoggle #seldl::before { color: var(--paper); }
 html#ht_brw #wtoggle #seldl:hover { background: var(--green-hover); }
 html#ht_brw #wtoggle #fdel, html#ht_brw #wtoggle #fdel::before { color: oklch(50% 0.18 28); }
 html#ht_brw #wtoggle :is(#wnp, #wm3u, #wtico, #selinv) { display: none !important; }
-html#ht_brw:not([data-role="admin"]) #wtoggle :is(#fcpy, #fcut, #fpst, #fren, #fdel) { display: none !important; }
+html#ht_brw[data-role]:not([data-role="admin"]) #wtoggle :is(#fcpy, #fcut, #fpst, #fren, #fdel) { display: none !important; }
 html#ht_brw #wtoggle #wfs[data-nice] { font-size: 0; }
 html#ht_brw #wtoggle #wfs[data-nice]::after { content: attr(data-nice); font-size: 0.8rem; font-weight: 600; color: var(--ink); }
 html#ht_brw #wfs {
@@ -820,7 +803,6 @@ html#ht_brw #wfs {
 html#ht_brw #widget.open #wtoggle { bottom: calc(100% + 0.75rem); }
 html#ht_brw #widgeti { background: var(--paper); border-top: 1px solid var(--line); }
 
-/* ---------- share dialog ---------- */
 html#ht_brw #shui {
   position: fixed;
   inset: 0;
@@ -849,7 +831,7 @@ html#ht_brw #shui td { display: block; padding: 0; border: 0; background: none; 
 html#ht_brw #shui tr > td:first-child:not([colspan]) { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 html#ht_brw #shui tr:first-child { order: 9; margin-top: 0.5rem; }
 html#ht_brw #shui tr:first-child td { display: flex; justify-content: flex-end; gap: 0.5rem; }
-html#ht_brw #shui tr:has(#sh_k), html#ht_brw #shui tr:has(.sh_axs), html#ht_brw #shui #sh_rand, html#ht_brw #shui #sh_vp { display: none !important; }
+html#ht_brw #shui tr:has(#sh_k), html#ht_brw #shui tr:has(.sh_axs), html#ht_brw #shui #sh_rand, html#ht_brw #shui #sh_vp[hidden] { display: none !important; }
 html#ht_brw #shui .archivos-what { display: block; padding: 0.6rem 0.8rem; background: var(--canvas); border-radius: 8px; font-weight: 560; overflow-wrap: anywhere; }
 html#ht_brw #shui input[type="text"] {
   width: 100%;
@@ -895,7 +877,6 @@ html:is(#ht_brw, #ht_md) #modalc .archivos-modal-title { display: block; margin-
 html:is(#ht_brw, #ht_md) #modalc .archivos-modal-hint { margin: 0; }
 html:is(#ht_brw, #ht_md) #modalc img.b64 { display: block; margin: 0 auto 0.75rem; border-radius: 6px; }
 
-/* ---------- context menu ---------- */
 html#ht_brw #rcm {
   padding: 0.35rem;
   background: var(--paper);
@@ -912,11 +893,10 @@ html#ht_brw #rcm > a[data-icon]::before { color: var(--muted); }
 html#ht_brw #rcm :is(#rdl, #rzip) { font-weight: 600; }
 html#ht_brw #rcm :is(#rdl, #rzip)::before { color: var(--green); }
 html#ht_brw #rcm :is(#rmd, #rwopi, #rpla, #rply, #rsin, #rshr:empty) { display: none !important; }
-html#ht_brw:not([data-role="admin"]) #rcm :is(#rdel, #rcut, #rcpy, #rs2, #rshr) { display: none !important; }
+html#ht_brw[data-role]:not([data-role="admin"]) #rcm :is(#rdel, #rcut, #rcpy, #rs2, #rshr) { display: none !important; }
 html#ht_brw #rcm .sep { margin: 0.3rem 0.2rem; border-top: 1px solid var(--line-soft); }
 html#ht_brw #rcm hr { border: 0; border-top: 1px solid var(--line-soft); margin: 0.3rem 0.2rem; }
 
-/* ---------- toasts and modals ---------- */
 html:is(#ht_brw, #ht_md) #toast {
   color: var(--ink);
   background: var(--paper);
@@ -947,7 +927,6 @@ html:is(#ht_brw, #ht_md) #modalb a {
 }
 html:is(#ht_brw, #ht_md) #modalb a#modal-ok { color: var(--paper); background: var(--green); border-color: var(--green); }
 
-/* ---------- markdown / text viewer ---------- */
 html:is(#ht_brw, #ht_md) .mdo { font-family: var(--font-main); line-height: 1.65; }
 html:is(#ht_brw, #ht_md) .mdo :is(pre, code) {
   color: var(--ink);
@@ -973,7 +952,6 @@ html#ht_md #lightswitch { display: none; }
 html#ht_md #mp { max-width: 70ch; }
 html#ht_md :is(#mn, #mh, #toc) a { color: var(--green); background: none; }
 
-/* ---------- login / control panel ---------- */
 html#ht_spl body { font-family: var(--font-main); color: var(--ink); background: var(--canvas); }
 html#ht_spl #wrap { max-width: 32rem; margin: 3rem auto; padding: 0 1rem; }
 html#ht_spl h1 { color: var(--ink); border: 0; font-size: 1.25rem; font-weight: 650; }
@@ -1007,8 +985,7 @@ html#ht_spl :is(#l, #z) { height: auto; font-size: 0; line-height: 1.3; overflow
 html#ht_spl:has(#un) :is(#l, #l + div) { display: none; }
 html#ht_spl :is(#l, #z)::before { font-size: 1.75rem; font-weight: 680; }
 html#ht_spl :is(#l, #z)::after { content: "Inicia sesión para ver tus archivos"; display: block; color: var(--muted); font-size: 1rem; font-weight: 400; }
-/* Password-protected share: copyparty answers with a 403 page and the same
-   page again after a wrong password, so the 403 text carries no information. */
+
 html#ht_spl #z::after { content: "Este enlace tiene contraseña. Escribe la que te dieron para ver los archivos."; }
 html#ht_spl:has(#z) #msg { display: none; }
 html#ht_spl:not(:has(#un)) :is(#cc, #cc + .agr, #wrap > p, #a, #v) { display: none; }
@@ -1023,12 +1000,10 @@ html#ht_spl :is(.af, .logout, .btns a, .agr a) {
   text-shadow: none;
 }
 
-/* ---------- someone opened a share link ---------- */
 html#ht_brw[data-share] :is(#tree, #treepar) { display: none !important; }
 html#ht_brw[data-share] #wrap, html#ht_brw[data-share]:has(#tree) #wrap { margin-left: 2rem !important; }
 html#ht_brw[data-share] #acc_info a[href="?h"] { display: none; }
 
-/* ---------- small screens ---------- */
 @media (max-width: 760px) {
   html#ht_brw #tree, html#ht_brw #treepar { display: none !important; }
   html#ht_brw #wrap { margin-left: 1rem !important; margin-right: 1rem !important; }
@@ -1088,11 +1063,10 @@ html#ht_brw[data-share] #acc_info a[href="?h"] { display: none; }
   html#ht_brw #hdoc a.btn { flex: 1 1 auto; justify-content: center; }
   html#ht_brw #hdoc #xdoc { margin-right: 0; }
 }
-/* ---------- app polish ---------- */
-/* The page keeps its width whether or not the list needs a scrollbar. */
+
 html#ht_brw { scrollbar-gutter: stable; }
 html#ht_brw .archivos-slash { display: none !important; }
-/* copyparty's sort marker is a text glyph; draw a chevron instead. */
+
 html#ht_brw #files thead th:is(.s0, .s1, .s0r, .s1r)::after {
   content: "";
   display: inline-block;
@@ -1106,31 +1080,29 @@ html#ht_brw #files thead th:is(.s0, .s1, .s0r, .s1r)::after {
 }
 html#ht_brw #files thead th:is(.s0r, .s1r)::after { transform: rotate(180deg); }
 html#ht_brw #files thead th:is(.s0, .s0r) { color: var(--ink); }
-/* Upload panel: copyparty's "(nothing queued yet)" speed lines say nothing useful. */
+
 html#ht_brw #op_up2k[data-idle="true"] #u2etas { display: none; }
-/* The logout control is a quiet pill, like the role chip next to it. */
+
 html#ht_brw #blogout { color: var(--muted); background: var(--paper); border-color: var(--line-soft); }
-/* Only admins can edit files; hide the viewer's edit button for everyone else. */
-html#ht_brw:not([data-role="admin"]) #hdoc #editdoc { display: none !important; }
-/* Read-only accounts get copyparty's "search by file" in the upload panel.
-   Its button is hidden, but copyparty reopens the panel it remembers, and
-   then nobody can close it. */
+
+html#ht_brw[data-role]:not([data-role="admin"]) #hdoc #editdoc { display: none !important; }
+
 html#ht_brw #op_up2k.srch { display: none !important; }
-/* Empty upload containers keep copyparty's 32px margins; drop them. */
+
 html#ht_brw #op_up2k :is(#u2tabw.na, #u2c3t:empty, #u2foot:empty) { margin: 0; }
-/* Text viewer: the document sits flat inside the card, not in a second card. */
+
 html#ht_brw #bdoc pre#doc { margin: 0.75rem 0 0; padding: 0.25rem 0 0; background: transparent; border: 0; box-shadow: none; }
-/* Text viewer: one compact toolbar row above the document. */
+
 html#ht_brw #hdoc { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 html#ht_brw #hdoc #xdoc { margin-right: auto; }
 @media (min-width: 761px) {
-  /* With files selected, rare actions shrink to icons with tooltips. */
+
   html#ht_brw #wtoggle.sel :is(#fshr, #fren, #fdel, #fcut, #fcpy, #fpst) .archivos-label { display: none; }
   html#ht_brw #wtoggle.sel :is(#fshr, #fren, #fdel, #fcut, #fcpy, #fpst) { padding-inline: 0.65rem; }
   html#ht_brw #wtoggle.sel #wtgrid { display: none; }
 }
 @media (max-width: 760px) {
-  /* One app bar: title and logout on the first line, the role as a subtitle. */
+
   html#ht_brw #acc_info {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -1154,7 +1126,7 @@ html#ht_brw #hdoc #xdoc { margin-right: auto; }
     border: 1px solid var(--line);
     border-radius: 999px;
   }
-  /* Toolbar: a single row that scrolls sideways instead of wrapping. */
+
   html#ht_brw #ops {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1165,27 +1137,24 @@ html#ht_brw #hdoc #xdoc { margin-right: auto; }
   html#ht_brw #ops::-webkit-scrollbar { display: none; }
   html#ht_brw #ops a { flex: 0 0 auto; min-height: 2.5rem; padding: 0.5rem 0.85rem; }
   html#ht_brw #ops #opa_cfg { width: 2.5rem; padding: 0; }
-  /* Rows: circle, icon and name share one centre line. */
+
   html#ht_brw #files tbody td { vertical-align: middle; }
-  /* Text viewer: icon buttons in one row, download keeps its label. */
+
   html#ht_brw #bdoc { padding: 1rem; }
   html#ht_brw #hdoc { flex-wrap: nowrap; gap: 0.35rem; }
   html#ht_brw #hdoc a.btn { flex: 0 0 auto; width: 2.5rem; min-height: 2.5rem; padding: 0; justify-content: center; }
   html#ht_brw #hdoc a.btn .archivos-label { display: none; }
   html#ht_brw #hdoc #dldoc { order: 9; width: auto; padding: 0 1rem; }
   html#ht_brw #hdoc #dldoc .archivos-label { display: inline; }
-  /* Editing a text file is a desktop task; it would push Descargar off the row. */
+
   html#ht_brw #hdoc #editdoc { display: none !important; }
   html#ht_brw[data-share] #wrap, html#ht_brw[data-share]:has(#tree) #wrap { margin-left: 1rem !important; }
-  /* Keep the floating bar off the screen edges and the last row clear of it. */
+
   html#ht_brw #wrap { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
   html#ht_brw #wtoggle:not(.sel) { justify-content: center; gap: 0.25rem; }
   html#ht_brw #wtoggle:not(.sel) a { padding-inline: 0.6rem; }
 }
 
-/* ---------- loading indicator ---------- */
-/* copyparty's default spinner is a spinning tree emoji in a corner; show a
-   thin indeterminate progress bar along the top edge instead. */
 html#ht_brw .dumb_loader_thing {
   position: fixed;
   inset: 0 0 auto 0;
@@ -1195,7 +1164,7 @@ html#ht_brw .dumb_loader_thing {
   min-width: 0;
   min-height: 0;
   margin: 0;
-  /* other copyparty themes set these inline */
+
   padding: 0 !important;
   font-size: 0 !important;
   filter: none !important;

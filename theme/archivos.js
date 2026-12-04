@@ -28,7 +28,7 @@
   }
 
   function controls() {
-    // Controls the theme hides (opa_bup, opa_msg, selinv, ...) keep copyparty's text.
+
     [
       ['opa_srch', 'Buscar', 'search'],
       ['opa_del', 'Mis subidas', 'upload'],
@@ -58,7 +58,6 @@
     var eta = byId('u2etat');
     if (up) setAttr(up, 'data-idle', !eta || /aún no|not yet|no uploads/i.test(eta.textContent) ? 'true' : '');
 
-    // Read-only accounts get copyparty's "search by file" in this slot; the CSS hides it.
     var searching = up && up.classList.contains('srch');
     label('opa_up', searching ? 'Buscar por archivo' : 'Subir archivos', searching ? 'search' : 'upload');
 
@@ -70,17 +69,27 @@
     var bar = byId('wtoggle');
     label('fshr', bar && bar.classList.contains('sel') ? 'Compartir' : 'Compartir carpeta', 'share');
 
-    var wfs = byId('wfs');
-    if (wfs) {
-      var n = document.querySelectorAll('#files tbody tr.sel, #ggrid > a.sel').length;
-      setAttr(wfs, 'data-nice', n ? n + (n === 1 ? ' seleccionado' : ' seleccionados') : '');
-      setAttr(wfs, 'data-short', n ? String(n) : '');
-    }
-
     ['fren', 'fdel', 'fcut', 'fcpy', 'fpst'].forEach(function (id) {
       var el = byId(id);
       if (el) el.setAttribute('aria-disabled', String(!el.classList.contains('en')));
     });
+  }
+
+  function describePermissions(permissions) {
+    var actions = [];
+    if (permissions.includes('read')) actions.push('ver');
+    else if (permissions.includes('get')) actions.push('descargar');
+    if (permissions.includes('write')) actions.push('subir');
+    if (permissions.includes('move')) actions.push('mover');
+    if (permissions.includes('delete')) actions.push('eliminar');
+
+    if (actions.length === 4 && permissions.includes('read')) return 'Puedes ver, subir y organizar';
+    if (actions.length === 1 && actions[0] === 'ver') {
+      return /^\/s\//.test(location.pathname) ? 'Te han compartido estos archivos' : 'Solo lectura';
+    }
+    if (!actions.length) return 'Acceso limitado';
+    var lastAction = actions.pop();
+    return 'Puedes ' + (actions.length ? actions.join(', ') + ' y ' : '') + lastAction;
   }
 
   function account() {
@@ -93,21 +102,22 @@
       title.textContent = 'Archivos';
       info.insertBefore(title, info.firstChild);
     }
-    Array.prototype.slice.call(info.children).forEach(function (span) {
-      if (span.nodeName !== 'SPAN' || span.id || /archivos-/.test(span.className)) return;
-      var text = span.textContent;
-      if (!/acceso|access/i.test(text)) return;
-      // Copyparty prints the raw permission letters; say it in plain words.
-      var role = /Admin/.test(text) ? 'admin' : /Write/.test(text) ? 'write' : 'read';
-      document.documentElement.setAttribute('data-role', role);
-      span.classList.add('archivos-raw');
-      var perm = document.createElement('span');
-      perm.className = 'archivos-perm';
-      perm.setAttribute('data-icon', role === 'read' ? 'eye' : 'upload');
-      perm.textContent = role !== 'read' ? 'Puedes ver, subir y organizar' :
-        /^\/s\//.test(location.pathname) ? 'Te han compartido estos archivos' : 'Solo lectura';
-      span.parentNode.insertBefore(perm, span);
-    });
+    var nativePermissions = document.body.getAttribute('perms');
+    var nativeBadge = info.querySelector(':scope > span:not([id], .archivos-title, .archivos-perm)');
+    if (nativePermissions === null || !nativeBadge) return;
+
+    var permissions = nativePermissions.split(/\s+/);
+    var role = permissions.includes('admin') ? 'admin' : permissions.includes('write') ? 'write' : 'read';
+    setAttr(document.documentElement, 'data-role', role);
+    var badge = info.querySelector('.archivos-perm');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'archivos-perm';
+      nativeBadge.before(badge);
+    }
+    setAttr(badge, 'data-icon', permissions.includes('write') ? 'upload' : 'eye');
+    setValue(badge, 'textContent', describePermissions(permissions));
+    nativeBadge.classList.add('archivos-raw');
   }
 
   function fileIcon(href, name) {
@@ -146,6 +156,32 @@
     }
   }
 
+  function renderSelection() {
+    var rows = document.querySelectorAll('#files tbody tr.sel');
+    var counter = byId('wfs');
+    if (counter) {
+      var count = rows.length;
+      setAttr(counter, 'data-nice', count ? count + (count === 1 ? ' seleccionado' : ' seleccionados') : '');
+      setAttr(counter, 'data-short', count ? String(count) : '');
+    }
+    document.querySelectorAll('#files .archivos-select').forEach(function (button) {
+      setAttr(button, 'aria-pressed', String(button.closest('tr').classList.contains('sel')));
+    });
+  }
+
+  function addSelectionButton(row, name) {
+    var lead = row.querySelector('td[data-col="lead"]');
+    if (!lead || typeof row.cells[2]?.onclick !== 'function') return;
+    var button = lead.querySelector('.archivos-select');
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'archivos-select';
+      lead.appendChild(button);
+    }
+    setAttr(button, 'aria-label', 'Seleccionar ' + name);
+  }
+
   function files() {
     var table = byId('files');
     if (!table) return;
@@ -158,7 +194,7 @@
       var text = headings[name];
       var span = th.querySelector('span');
       if (text === undefined || !span) return;
-      // Copyparty uses the original span text as its saved column key.
+
       setAttr(span, 'data-label', text || ' ');
       span.setAttribute('aria-hidden', 'true');
       th.setAttribute('aria-label', text || 'Acciones');
@@ -170,41 +206,47 @@
         var col = cols[i] || '';
         setAttr(cell, 'data-col', col);
         if (col === 'ts') {
-          // Only the rendering changes; the ISO text stays for sorting.
+
           when = niceDate(cell.textContent.trim());
           setAttr(cell, 'data-nice', when);
         } else if (col === 'sz') {
           size = cell.textContent.trim();
         }
       });
-      // Copyparty only binds row selection from the third cell on, so the
-      // circle and the empty part of the name cell forward their clicks.
-      var selectCell = row.cells[2];
-      var lead = row.querySelector('td[data-col="lead"]');
-      if (lead && !lead.onclick && selectCell) {
-        lead.onclick = function (e) {
-          if (e.target !== lead) return;
-          e.preventDefault();
-          selectCell.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: e.shiftKey }));
-        };
-      }
       var nameCell = row.querySelector('td[data-col="href"]');
-      if (nameCell && !nameCell.onclick && selectCell) {
-        nameCell.onclick = function (e) {
-          if (e.target.closest('a')) return;
-          e.preventDefault();
-          selectCell.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: e.shiftKey }));
-        };
-      }
       var link = nameCell && nameCell.querySelector('a');
       if (!link) return;
       var icon = fileIcon(link.getAttribute('href'), link.textContent);
       setAttr(link, 'data-icon', icon);
-      if (icon === 'folder') hideSlash(link);
+      if (icon === 'folder') hideFolderSlashVisually(link);
+      addSelectionButton(row, link.textContent.replace(/\/$/, ''));
       setAttr(row, 'data-kind', icon === 'folder' ? 'folder' : 'file');
       setAttr(nameCell, 'data-meta', [icon === 'folder' ? 'Carpeta' : size, when].filter(Boolean).join(' · '));
     });
+    renderSelection();
     crumbs();
+  }
+
+  function handleFileClick(event) {
+    var target = event.target;
+    var link = target.closest('a');
+    if (link) {
+      if (!link.matches('td[data-col="href"] a[data-icon="file-lines"]') ||
+          event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      var viewer = link.closest('tr').querySelector('td[data-col="lead"] a[hl]');
+      if (!viewer) return;
+      event.preventDefault();
+      event.stopPropagation();
+      viewer.click();
+      return;
+    }
+
+    var cell = target.closest('td[data-col="lead"], td[data-col="href"]');
+    var nativeSelectionCell = cell?.parentNode.cells[2];
+    if (!cell?.parentNode.querySelector('.archivos-select') ||
+        typeof nativeSelectionCell?.onclick !== 'function') return;
+    event.preventDefault();
+    nativeSelectionCell.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: event.shiftKey }));
   }
 
   function setValue(el, prop, value) {
@@ -220,9 +262,7 @@
     }
   }
 
-  // Folder names end in "/". The slash moves into a hidden span, so the
-  // visible name loses it while textContent, which copyparty reads, keeps it.
-  function hideSlash(el) {
+  function hideFolderSlashVisually(el) {
     var last = el && el.lastChild;
     if (!last || last.nodeType !== 3 || !/\/$/.test(last.nodeValue) || last.nodeValue === '/') return;
     last.nodeValue = last.nodeValue.slice(0, -1);
@@ -236,13 +276,13 @@
     document.querySelectorAll('#ggrid > a').forEach(function (tile) {
       var span = tile.querySelector('span');
       setAttr(tile, 'data-icon', fileIcon(tile.getAttribute('href'), span ? span.textContent : ''));
-      if (tile.getAttribute('data-icon') === 'folder') hideSlash(span);
+      if (tile.getAttribute('data-icon') === 'folder') hideFolderSlashVisually(span);
     });
   }
 
   function menu() {
     [
-      ['ropn', 'file', 'open'], ['rply', 'play'], ['rtxt', 'eye'], ['rcpl', 'copy'],
+      ['ropn', 'file'], ['rply', 'play'], ['rtxt', 'eye'], ['rcpl', 'copy'],
       ['rdl', 'download'], ['rzip', 'archive'], ['rdel', 'trash'], ['rcut', 'scissors'],
       ['rcpy', 'copy'], ['rsal', 'list'], ['rshr', 'share']
     ].forEach(function (item) {
@@ -259,56 +299,31 @@
     if (zip && zip.textContent !== 'Descargar como ZIP') zip.textContent = 'Descargar como ZIP';
   }
 
-  var READER_CSS = '<style>html,body{background:transparent!important;color:#2f3a33!important;' +
+  var READER_STYLE = '<style>html,body{background:transparent!important;color:#2f3a33!important;' +
     'font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif!important;margin:0}' +
     'body{padding:4px 2px}pre{font:inherit!important;white-space:pre-wrap;background:none!important;' +
     'border:0!important;margin:0;padding:0;color:inherit!important}' +
     'body>pre::first-line{font-size:1.15em;font-weight:650;color:#1f2b24}' +
     'h1,h2,h3{color:#1f2b24;letter-spacing:-.01em}a{color:#2c6b4c}</style>';
 
-  var READER_STYLE = READER_CSS.replace('<style>', '<style data-archivos-reader>');
-  var readerHooked = false;
-
-  // The sandboxed README cannot load the theme, so the style travels inside it.
-  // Rewriting srcdoc after copyparty inserts the frame races its height
-  // message and leaves the frame hidden, so the style goes in before creation.
-  function hookReader() {
-    var original = window.sandbox;
-    if (typeof original !== 'function') return;
-    window.sandbox = function (tgt, rules, allow, cls, html) {
-      if (rules && html && html.indexOf('<') !== -1 && html.indexOf('data-archivos-reader') === -1) {
+  function styleReadmeBeforeIframeCreation() {
+    var renderSandbox = window.sandbox;
+    if (typeof renderSandbox !== 'function') return;
+    window.sandbox = function (target, rules, allow, className, html) {
+      if ((target?.id === 'pro' || target?.id === 'epi') && rules && typeof html === 'string' && html.includes('<')) {
         html = READER_STYLE + html;
       }
-      return original.call(this, tgt, rules, allow, cls, html);
+      return renderSandbox.call(this, target, rules, allow, className, html);
     };
-    readerHooked = true;
-    // browser.js already rendered the first folder, so render it again.
-    if (!document.querySelector('.logue > iframe:not([data-archivos])')) return;
-    if (window.sb_lg && window.logues) {
-      if (logues[0]) sandbox(byId('pro'), sb_lg, sba_lg, '', logues[0]);
-      if (logues[1]) sandbox(byId('epi'), sb_lg, sba_lg, '', logues[1]);
-    }
-    if (window.readmes && window.show_readme) {
-      readmes.forEach(function (md, n) { if (md) show_readme(md, n); });
-    }
-  }
 
-  function readme() {
-    document.querySelectorAll('.logue > iframe').forEach(function (frame) {
-      var doc = frame.getAttribute('srcdoc');
-      if (!doc) return;
-      if (doc.indexOf('data-archivos-reader') !== -1) {
-        setAttr(frame, 'data-archivos', 'true');
-        return;
-      }
-      // A frame the hook missed shows unstyled rather than hidden.
-      if (readerHooked) {
-        setAttr(frame, 'data-archivos', 'true');
-        return;
-      }
-      frame.setAttribute('srcdoc', doc.replace('</head>', READER_STYLE + '</head>'));
-      frame.setAttribute('data-archivos', 'true');
-    });
+    if (!document.querySelector(':is(#pro, #epi) > iframe')) return;
+    if (window.sb_lg && window.logues) {
+      if (window.logues[0]) window.sandbox(byId('pro'), window.sb_lg, window.sba_lg, '', window.logues[0]);
+      if (window.logues[1]) window.sandbox(byId('epi'), window.sb_lg, window.sba_lg, '', window.logues[1]);
+    }
+    if (Array.isArray(window.readmes) && typeof window.show_readme === 'function') {
+      window.readmes.forEach(function (md, n) { if (md) window.show_readme(md, n); });
+    }
   }
 
   function shareDialog() {
@@ -324,8 +339,7 @@
     setValue(byId('sh_apply'), 'textContent', 'Crear enlace');
     setValue(byId('sh_noex'), 'textContent', 'Sin caducidad');
     setValue(byId('sh_pw'), 'placeholder', 'Déjala vacía si no hace falta');
-    // copyparty reads #sh_vp back when sharing the current folder, so it stays
-    // untouched and a readable copy goes next to it.
+
     var vp = byId('sh_vp');
     if (!vp) return;
     var what = vp.parentNode.querySelector('.archivos-what');
@@ -341,9 +355,10 @@
       text = files.length === 1 ? files[0] : files.length + ' elementos';
     } else {
       var parts = vp.value.split('/').filter(Boolean);
-      text = 'La carpeta ' + (parts.length ? decodeURIComponent(parts[parts.length - 1]) : 'Archivos');
+      text = 'La carpeta ' + (parts.length ? parts[parts.length - 1] : 'Archivos');
     }
     setValue(what, 'textContent', text);
+    vp.hidden = true;
   }
 
   function modal() {
@@ -351,7 +366,7 @@
     if (!box || box.getAttribute('data-archivos')) return;
     var qr = box.querySelector('img.b64');
     if (qr && /Portapapeles|clipboard/i.test(box.textContent)) {
-      // Share created: show the link plainly and say what the buttons do.
+
       box.setAttribute('data-archivos', '1');
       var url = box.firstChild && box.firstChild.nodeType === 3 ? box.firstChild.textContent.trim() : '';
       var buttons = byId('modalb');
@@ -384,7 +399,7 @@
     if (code) {
       var parts = code.textContent.split('/').filter(Boolean);
       var name = parts.length ? parts[parts.length - 1] : 'Archivos';
-      try { name = decodeURIComponent(name); } catch (e) { /* keep raw */ }
+      try { name = decodeURIComponent(name); } catch {}
       code.textContent = name;
       code.insertAdjacentText('afterend', '?');
     }
@@ -393,7 +408,7 @@
   function toast() {
     var body = byId('toastb');
     if (!body || body.getAttribute('data-archivos') === body.textContent) return;
-    // Drop the "OK:" prefix and the transfer-speed line.
+
     Array.prototype.slice.call(body.childNodes).forEach(function (node) {
       if (node.nodeType !== 3) return;
       if (/\d\s*s\s*@\s*[\d.]+\s*\S*\/s/.test(node.textContent)) node.textContent = '';
@@ -424,7 +439,7 @@
     var parts = path.split('/').filter(Boolean);
     var href = '/';
     if (share) {
-      // Hide the internal /s/<key>/ prefix from people opening a share link.
+
       href = share[0];
       parts = parts.slice(2);
     }
@@ -447,7 +462,7 @@
     parts.forEach(function (part, i) {
       href += part + '/';
       var text = part;
-      try { text = decodeURIComponent(part); } catch (e) { /* keep raw */ }
+      try { text = decodeURIComponent(part); } catch {}
       add(text, href, i === parts.length - 1);
     });
   }
@@ -470,11 +485,9 @@
     label('bplay', paused ? 'Pausar' : 'Reproducir', paused ? 'pause' : 'play');
   }
 
-  // Copyparty replaces the whole page with its crash screen on any uncaught
-  // error, so a theme bug must never escape.
   function safe(fn) {
-    return function () {
-      try { fn(); } catch (e) { if (window.console) console.warn('archivos:', e); }
+    return function (...args) {
+      try { return fn.apply(this, args); } catch (e) { if (window.console) console.warn('archivos:', e); }
     };
   }
 
@@ -501,38 +514,26 @@
     safe(playback)();
     safe(menu)();
     safe(grid)();
-    safe(hookReader)();
-    safe(readme)();
+    safe(styleReadmeBeforeIframeCreation)();
     safe(searchBox)();
     observe('files', files);
-    observe('files', controls, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    observe('files', function () { renderSelection(); controls(); }, { attributes: true, subtree: true, attributeFilter: ['class'] });
     observe('ggrid', function () { grid(); controls(); }, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-    observe('epi', readme, { childList: true, subtree: true, attributes: true, attributeFilter: ['srcdoc'] });
     var table = byId('files');
-    if (table) table.addEventListener('click', function (e) {
-      // Text files open in copyparty's themed viewer instead of a raw page.
-      var link = e.target.closest && e.target.closest('td[data-col="href"] a[data-icon="file-lines"]');
-      if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      var viewer = link.closest('tr').querySelector('td[data-col="lead"] a[hl]');
-      if (!viewer) return;
-      e.preventDefault();
-      e.stopPropagation();
-      viewer.click();
-    }, true);
+    if (table) table.addEventListener('click', safe(handleFileClick), true);
     observe('toast', toast);
     var shuiSeen = null;
     new MutationObserver(safe(function () {
       modal();
       var ui = byId('shui');
       if (ui && ui !== shuiSeen) {
-        // The share dialog is created on first use and reused afterwards.
+
         shuiSeen = ui;
         observe('shui', shareDialog, { attributes: true, attributeFilter: ['style'] });
       }
       shareDialog();
     })).observe(document.body, { childList: true });
     observe('rcm', menu, { attributes: true, attributeFilter: ['style', 'class'] });
-    observe('pro', readme, { childList: true, subtree: true, attributes: true, attributeFilter: ['srcdoc'] });
     observe('bdoc', controls);
     observe('acc_info', function () { account(); controls(); });
     observe('ops', controls);

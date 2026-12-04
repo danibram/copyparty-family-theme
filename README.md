@@ -27,12 +27,14 @@ Abre <http://127.0.0.1:3929/>. El script crea archivos de ejemplo y muestra las 
 
 ## Instalar en Copyparty
 
+Los pasos siguientes suponen que Copyparty se sirve desde la raíz de su dominio. Activa el índice de archivos de Copyparty para usar la búsqueda por nombre. [Configuración del índice](https://github.com/9001/copyparty/blob/v1.20.26/README.md#file-indexing)
+
 1. Crea un directorio para los recursos del tema. El proceso de Copyparty necesita acceso de lectura a ese directorio.
 
    ```sh
    mkdir -p ./theme-assets
    cat theme/icons.css theme/family.css > ./theme-assets/archivos.css
-   cp theme/archivos.js ./theme-assets/
+   cp theme/archivos.js theme/FONT-AWESOME-LICENSE.txt ./theme-assets/
    ```
 
 2. Añade estas opciones a la sección `[global]` de tu configuración. Añade también el volumen `[/.theme]` y sustituye la ruta por la que ve el proceso de Copyparty.
@@ -53,7 +55,10 @@ Abre <http://127.0.0.1:3929/>. El script crea archivos de ejemplo y muestra las 
        shr_who: no
    ```
 
-3. Reinicia Copyparty y vuelve a cargar la página. Si tu proxy limita las rutas de los enlaces compartidos, permite las peticiones GET y HEAD a los dos archivos de `/.theme/`. La vista para enlaces compartidos usa el prefijo `/s/`.
+3. Si quieres usar enlaces compartidos, añade `shr: /s` en `[global]`. Si tu proxy limita las rutas públicas, permite las peticiones GET y HEAD a `/.theme/archivos.css` y `/.theme/archivos.js`.
+4. Reinicia Copyparty y vuelve a cargar la página.
+
+El tema reserva los controles de organización y ajustes a la vista de administrador. Copyparty aplica los permisos de cada cuenta en el servidor.
 
 ## Créditos
 

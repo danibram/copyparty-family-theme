@@ -28,6 +28,7 @@ XDG_CONFIG_HOME="$preview_dir/state" python3 "$1" \
   -i 127.0.0.1 -p 3929 --http-only --no-robots --no-thumb \
   --name Archivos --lang spa --theme 3 --ui-filesz 7 --usernames \
   --shr /s --shr-site http://127.0.0.1:3929/ \
+  -e2ds --hist "$preview_dir/state/history" \
   --html-head-s '<link rel="stylesheet" href="/.theme/archivos.css?ce">' \
   --js-browser /.theme/archivos.js --ui-norepl \
   -a "demo:$admin_password" -a "lector:$reader_password" \

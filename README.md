@@ -4,6 +4,17 @@ Tema claro en español para [Copyparty](https://github.com/9001/copyparty). Aña
 
 Probado con Copyparty 1.20.26.
 
+## Capturas
+
+![Vista de escritorio de Archivos, con el árbol de carpetas a la izquierda y la lista de archivos a la derecha](screenshots/escritorio.jpg)
+
+<details>
+<summary>Ver la vista móvil</summary>
+
+<img src="screenshots/movil.jpg" width="320" alt="Vista móvil de Archivos, con la lista de archivos y la barra de descarga al pie">
+
+</details>
+
 ## Probar en local
 
 Descarga `copyparty-sfx.py` de la [versión 1.20.26](https://github.com/9001/copyparty/releases/tag/v1.20.26) y ejecuta este comando con Python 3 instalado.
